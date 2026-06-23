@@ -1,0 +1,4 @@
+interface:
+  display_name: "Secure Data Engineering Review"
+  short_description: "Secure pipeline and code review"
+  default_prompt: "Use $secure-data-engineering-review to review data pipeline code, secrets, dependencies, CI/CD, logging, and deployment security."

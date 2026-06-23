@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Governance Review"
+  short_description: "Governance review for data platforms"
+  default_prompt: "Use $data-governance-review to review ownership, catalog, lineage, retention, access governance, and stewardship gaps."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Security Privacy"
+  short_description: "PII, privacy, and data protection review"
+  default_prompt: "Use $data-security-privacy to review PII handling, masking, minimization, secure sharing, retention, and privacy risks."

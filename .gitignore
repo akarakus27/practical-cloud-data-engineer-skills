@@ -1,0 +1,36 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local Codex / assistant settings
+.codex/
+.claude/settings.local.json
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+*.log
+
+# Python cache, if local helper scripts are ever used
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies, if someone experiments locally
+node_modules/
+.venv/
+venv/
