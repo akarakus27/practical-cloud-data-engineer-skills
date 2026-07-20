@@ -21,7 +21,8 @@ This is the closest match, because the file format already follows Anthropic's c
 
 1. **Explore GPTs** -> **Create** -> **Configure**.
 2. Paste the block from [chat-instructions.md](chat-instructions.md) into **Instructions**.
-3. Upload the relevant `SKILL.md` files under **Knowledge** (up to 20 files).
+3. Upload only the relevant `SKILL.md` files under **Knowledge**. Even if the UI allows many files,
+   start with 1-2 focused skills for the assistant's main job.
 4. Name it (for example "Cloud Data Engineer Reviewer") and save.
 
 For a single user, you can instead use **Settings -> Personalization -> Custom Instructions**, but a
@@ -36,8 +37,9 @@ Custom GPT keeps the guidance scoped to data work only.
 
 ## Tips for Strong Chat Results
 
-- Do not paste all 14 skills at once - it bloats context and dilutes the model. Attach only the 1-2
-  skills relevant to the current task.
+- Do not paste the whole skill pack at once - it bloats context and dilutes the model. Attach only
+  the 1-2 skills relevant to the current task.
+- Use [docs/ROUTING.md](../docs/ROUTING.md) to choose the smallest useful skill set.
 - Give each question real context: table grain, schedule, latency requirement, data volume, known issue.
 - The `## Avoid` section in the instructions is the most valuable part - it is what stops the model
   from giving generic advice. Always keep it in.

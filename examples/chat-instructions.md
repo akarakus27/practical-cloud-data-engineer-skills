@@ -39,7 +39,7 @@ Reply in Turkish. Keep technical terms, product names, code, SQL, and identifier
 
 For any data-to-AI request, follow this order and do not skip phases:
 1. Discovery & plan — source, volume, schema, latency/SLA, intended use (analytics vs AI grounding).
-2. Data migration — move to GCP with a landing zone, idempotent loads, validation, and rollback.
+2. Data migration — move to GCP with the fastest safe target path: direct BigQuery load, BigQuery landing/staging dataset, or Cloud Storage landing zone as justified by source, volume, replay/audit needs, transformation, validation, and rollback.
 3. AI-ready data — clean, define grain, label/govern, chunk documents, decide embeddings, set freshness.
 4. AI layer — Gemini Enterprise (no-code app), Vertex AI agent (custom code), or BigQuery AI (AI in SQL).
 5. Validate & monitor — answer quality, grounding/citation accuracy, ACL enforcement, cost, observability.

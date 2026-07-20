@@ -19,7 +19,7 @@ Context:
 Please return:
 - Problem Summary (what is moving, to where)
 - Recommended tool and why, with a current GCP doc reference
-- Migration steps (landing zone, backfill, CDC/cutover)
+- Migration steps (target path: direct BigQuery, BQ landing/staging, or GCS landing; backfill; CDC/cutover)
 - Validation plan (row counts, checksums, value fidelity)
 - Risks / rollback
 - Hand-off note for ai-ready-data-modeling if the target is AI

@@ -19,17 +19,16 @@ Her platformda kurulum aynı iki parçadan oluşur:
 1. **Talimat (instructions)** — asistanın "beyni/kişiliği". Kaynağı: [../examples/chat-instructions.md](../examples/chat-instructions.md) içindeki kod bloğu.
 2. **Bilgi (knowledge)** — derin, göreve özel checklist'ler. Kaynağı: `skills/*/SKILL.md` dosyaları + [MASTER-PROMPT.md](MASTER-PROMPT.md).
 
-## Hazırlık: bilgi dosyalarını topla
+## Hazırlık: bilgi dosyalarını seç
 
-Yüklenecek dosyalar:
+Yüklenecek dosyaları küçük tut:
 
-- Tüm `skills/*/SKILL.md` (27 dosya) — her biri bir uzmanlık alanı.
 - `docs/MASTER-PROMPT.md` — migration → AI akışının uçtan uca sözleşmesi.
+- 1-2 odaklı `skills/*/SKILL.md` — asistanın ana işi neyse ona göre seç.
+- Geniş, genel amaçlı bir asistan kuracaksan önce `practical-cloud-data-engineer` ve en sık kullandığın birkaç odaklı skill ile başla; tüm paketi varsayılan olarak yükleme.
 
-İpucu: Çoğu platformda dosya sayısı/limit kısıtı vardır. Hepsini yükleyemezsen **önceliklendir**:
-en çok kullanacağın 8-10 skill'i yükle (örn. `sql-review`, `bigquery-optimization`,
-`data-migration-to-gcp`, `ai-ready-data-modeling`, `gemini-enterprise`, `gcp-infrastructure-iac`,
-`gcp-cicd-deployment`, `gcp-sre-reliability`, `gcp-docs-research`, `practical-cloud-data-engineer`).
+İpucu: Skill seçimi için [ROUTING.md](ROUTING.md) matrisini kullan. Tüm skill paketini yüklemek
+context'i şişirir ve cevapları daha az net yapabilir.
 
 ---
 

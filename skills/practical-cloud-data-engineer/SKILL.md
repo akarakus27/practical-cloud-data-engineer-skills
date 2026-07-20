@@ -11,7 +11,7 @@ This skill helps Claude Code act like a practical cloud data engineer. Use it to
 
 ## Related Specialized Skills
 
-This repository also includes focused skills. Use the umbrella skill for broad review and choose a focused skill when the task clearly matches one area:
+This repository also includes focused skills. Use the umbrella skill for broad review and choose a focused skill when the task clearly matches one area. For routine work, do not load this umbrella skill together with a focused skill unless the request spans multiple domains.
 
 - `sql-review`: SQL correctness, joins, grain, aggregation, duplicates, and production readiness.
 - `bigquery-optimization`: BigQuery cost, partition pruning, clustering, bytes scanned, and query performance.
@@ -23,7 +23,6 @@ This repository also includes focused skills. Use the umbrella skill for broad r
 - `data-quality-checks`: Row count, uniqueness, null keys, accepted values, freshness, reconciliation, and severity.
 - `data-observability`: Freshness monitoring, volume anomalies, schema change detection, lineage, SLAs, and runbooks.
 - `data-lakehouse-review`: Iceberg, Delta Lake, Hudi, BigLake, GCS layouts, file sizing, compaction, and governance.
-- `gcp-cost-optimization`: BigQuery, GCS, Composer, Dataflow, Pub/Sub, logging, and monitoring cost drivers.
 - `etl-elt-architecture`: ETL vs ELT, batch vs streaming, CDC, orchestration, and architecture tradeoffs.
 - `cloud-data-platform-review`: End-to-end platform design, ownership, IAM, regions, governance, and serving layers.
 - `data-governance-review`: Ownership, cataloging, lineage, retention, access reviews, data contracts, and stewardship.

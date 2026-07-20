@@ -19,6 +19,32 @@ The goal is minimal, production-safe remediation that preserves pipeline behavio
 4. Check secrets, IAM, dependency supply chain, input validation, logging, network egress, and deployment safety.
 5. Propose the smallest safe fix and include validation steps.
 
+## Adversarial review protocol (run for anything production-facing)
+
+A flat checklist finds what it lists and misses what it doesn't. For a real release gate, run the
+three passes below in order. They are deliberately adversarial: the first pass *tries to break the
+pipeline*, the second asks whether existing controls actually stop that, the third independently
+decides what is real and what to fix first. Keep each pass separate — do not let "we have a
+control for that" (pass 2) suppress finding the attack in the first place (pass 1).
+
+1. **Attack pass (red).** Assume the role of someone — external attacker, malicious insider, or a
+   careless future maintainer — trying to exfiltrate data, escalate privilege, or corrupt the
+   warehouse. Enumerate concrete *exploit chains*, not abstract risks: "extractor SA has
+   `roles/bigquery.dataEditor` on all datasets → if the container is compromised via a poisoned
+   dependency, it can rewrite any table." List the chains the flat checklist would not surface.
+2. **Defense pass (blue).** For each chain, find the control that already blocks or contains it —
+   least-privilege SA, Secret Manager, VPC-SC, network egress rules, idempotent writes, retention.
+   State honestly whether the control fully stops the chain, only narrows it, or is absent. A
+   chain with no real control is a live finding; a chain stopped by an existing control is noted
+   as defended (and worth a regression test so it stays that way).
+3. **Audit pass (auditor).** Step back from both. De-duplicate, discard the theoretical
+   (un-exploitable in this environment), and rank the survivors by *blast radius × likelihood*.
+   Produce the prioritized finding list. This pass owns the final severity calls so red doesn't
+   inflate and blue doesn't dismiss.
+
+Use the flat checklists below as the knowledge base each pass draws on. The protocol decides
+*how* to look; the checklists are *what* to look for.
+
 ## Secrets and Credentials
 
 - No passwords, API keys, tokens, private keys, connection strings, or service account JSON files in source code.
@@ -95,14 +121,24 @@ Before release, confirm:
 
 ## Output Format
 
+When the adversarial protocol was run, lead with the exploit chains so severity is traceable to a
+concrete attack, then the standard severity buckets:
+
+- **Exploit chains (attack → defense → verdict)**: For each chain, the attack path, the existing
+  control and whether it fully stops / narrows / misses it, and the auditor's final verdict
+  (live / defended / theoretical).
 - **Critical findings**: Hardcoded secrets, public exports, broad production permissions, raw PII logs, or unsafe credential handling.
 - **High findings**: Missing runtime identity separation, unbounded exports, unredacted DLQs, unsafe CI/CD credentials, or non-idempotent sensitive writes.
 - **Medium findings**: Missing retention on temp data, weak dependency hygiene, incomplete schema validation, or overly broad read access.
+- **Defended (keep a regression test)**: Chains an existing control already stops — recorded so a future change doesn't silently remove the control.
 - **Suggested minimal changes**: Exact file, config, IAM, logging, or pipeline changes.
 - **Validation checklist**: Commands, tests, dry runs, access checks, and log checks to prove the fix.
 
 ## Things to Avoid
 
+- Letting the defense pass suppress the attack pass — "we have a control" must not stop you from naming the exploit chain first.
+- Reporting theoretical risks the audit pass should have discarded, burying the live findings under noise.
+- Inflating severity from the attack pass without the auditor's blast-radius × likelihood ranking.
 - Recommending a rewrite when a scoped credential, access, or logging fix solves the risk.
 - Moving secrets from code into plain environment variables without a managed secret source.
 - Adding retries to non-idempotent writes without idempotency keys or safe upserts.

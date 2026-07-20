@@ -11,6 +11,15 @@ This skill helps Claude Code identify practical security risks and improvements 
 
 Security is not a separate phase. It belongs in every pipeline, every DAG, every SQL model, and every architecture decision.
 
+For a production posture review, run the **adversarial three-pass protocol** (attack → defense →
+audit) defined in `secure-data-engineering-review`, using the checklists below as the knowledge
+base. In short: first enumerate concrete exploit chains across IAM, secrets, network, and exports
+(e.g. "extractor SA has project-level `dataEditor` → a poisoned dependency can rewrite any
+dataset"); then map each chain to the control that should stop it (VPC-SC, least-privilege SA,
+CMEK, authorized views); then independently rank survivors by blast radius × likelihood. The flat
+checklists tell you *what* to look for; the protocol decides *how* to look so you catch the chains
+a checklist alone misses.
+
 ## IAM & Least Privilege Checklist
 
 - **Service account per workload**: Does each pipeline, DAG, or job use its own dedicated service account? Shared service accounts are a blast radius multiplier.

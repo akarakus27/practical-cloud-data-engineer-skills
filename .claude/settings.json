@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "$mem = Join-Path $env:USERPROFILE '.claude/projects/c--Users-Abdul-Desktop-practical-cloud-data-engineer-skills/memory/MEMORY.md'; if (Test-Path $mem) { $c = Get-Content $mem -Raw -Encoding UTF8; @{ hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = \"Project memory index (MEMORY.md):`n$c\" } } | ConvertTo-Json -Depth 5 -Compress }",
+            "statusMessage": "Loading project memory index"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "@{ systemMessage = 'Oturum bitiyor: bu oturumda kaydedilecek non-obvious bir proje/feedback notu var mi? Varsa memory/ altina tek-dosya olarak yaz ve MEMORY.md indeksine bir satir ekle.' } | ConvertTo-Json -Compress"
+          }
+        ]
+      }
+    ]
+  }
+}

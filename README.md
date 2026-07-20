@@ -28,6 +28,7 @@ Use this skill pack when you want Claude Code to:
 - Migrate data to GCP from on-prem databases, other clouds, and data lakes, with validation and rollback.
 - Prepare migrated data so Gemini agents answer accurately (grain, chunking, metadata, embeddings, ACLs).
 - Build AI on GCP: Gemini Enterprise data stores and grounding, custom Vertex AI agents, and AI inside BigQuery.
+- Adapt cookbook-style AI agent examples into GCP-native patterns for tool use, RAG, structured outputs, evaluation, observability, and safe deployment.
 - Research the current official GCP documentation before advising, instead of answering from stale memory.
 - Provision and review GCP infrastructure as code (Terraform/OpenTofu): state, modules, environments, and drift.
 - Design and review CI/CD for data platforms: pipelines, environment promotion, keyless auth, and rollback.
@@ -55,6 +56,15 @@ You can run this skill pack as a conversational assistant in two ways — same "
 - **B — Gemini Enterprise agent (no-code, on GCP):** Index the files into a Gemini Enterprise data store, ground an app/agent on them, and share it with your team with IAM/ACLs. Step by step: [docs/GEMINI-ENTERPRISE-SETUP.md](docs/GEMINI-ENTERPRISE-SETUP.md).
 
 Practical tip: mature the content in A first (fast feedback), then stand up B with the same files.
+
+## Performance-Oriented Usage
+
+For the best results, keep the always-on context small and load focused skills only when needed.
+Use `AGENTS.md` as the baseline, then choose one focused `SKILL.md` for the current task. Do not
+load the full skill pack into every chat or coding session; it increases context cost and can make
+answers less precise.
+
+See [docs/ROUTING.md](docs/ROUTING.md) for the recommended skill selection matrix.
 
 ## Who Should Use It
 
@@ -90,6 +100,7 @@ Practical tip: mature the content in A first (fast feedback), then stand up B wi
 | `gemini-enterprise` | Build a grounded enterprise search/agent app on Gemini Enterprise (data stores, grounding, connectors) |
 | `vertex-ai-agent` | Build a custom coded agent on Vertex AI: tool calling, RAG, deployment, and evaluation |
 | `bigquery-ai` | Run AI inside BigQuery: AI.GENERATE, AI.EMBED, VECTOR_SEARCH, BigQuery ML, and SQL-native RAG |
+| `agent-cookbook-patterns` | Adapt external AI cookbook examples into GCP-native agent, RAG, eval, observability, and deployment patterns |
 | `gcp-docs-research` | Research the current official GCP docs before advising on fast-changing products |
 | `gcp-infrastructure-iac` | Provision and review GCP infrastructure as code (Terraform/OpenTofu): state, modules, environments, drift |
 | `gcp-cicd-deployment` | Design and review CI/CD for GCP data platforms: pipelines, promotion, keyless auth, rollback |
@@ -164,6 +175,9 @@ To use a single skill, copy its `SKILL.md` content into `AGENTS.md`:
 ```bash
 cp skills/python-etl-pipeline/SKILL.md /path/to/your/project/AGENTS.md
 ```
+
+For recurring work, prefer keeping `AGENTS.md` as the baseline and explicitly asking for the
+focused skill in the prompt. Example: "Use the `python-etl-pipeline` skill for this review."
 
 ### Option 7: Chat assistants (Claude.ai / ChatGPT / Gemini)
 
@@ -283,7 +297,7 @@ Review this Airflow and Python ingestion change before production. Focus on secr
 
 ## Example Prompts
 
-Ready-to-use prompts in the `examples/` directory:
+Ready-to-use prompts and setup guides:
 
 - [BigQuery review prompt](examples/bigquery-review-prompt.md)
 - [Dataform review prompt](examples/dataform-review-prompt.md)
@@ -301,6 +315,8 @@ Ready-to-use prompts in the `examples/` directory:
 - [Gemini Enterprise prompt](examples/gemini-enterprise-prompt.md)
 - [Vertex AI agent prompt](examples/vertex-ai-agent-prompt.md)
 - [BigQuery AI prompt](examples/bigquery-ai-prompt.md)
+- [Agent cookbook patterns prompt](examples/agent-cookbook-patterns-prompt.md)
+- [Skill routing guide](docs/ROUTING.md)
 - [GCP infrastructure as code prompt](examples/gcp-infrastructure-iac-prompt.md)
 - [GCP CI/CD & deployment prompt](examples/gcp-cicd-deployment-prompt.md)
 - [GCP SRE & reliability prompt](examples/gcp-sre-reliability-prompt.md)
@@ -326,6 +342,7 @@ This skill pack is intentionally minimal and practical:
 - [x] v0.4.0: Migration → AI pack — data migration to GCP, AI-ready data modeling, Gemini Enterprise, Vertex AI agents, BigQuery AI, and GCP docs research.
 - [x] v0.4.1: Data governance, data security/privacy, and secure data engineering review skills.
 - [x] v0.5.0: Platform & DevOps/SRE pack — GCP infrastructure as code (Terraform), CI/CD & deployment, and SRE reliability.
+- [x] v0.5.1: Agent cookbook pattern adapter for GCP-native tool use, RAG, evals, observability, and safe deployment.
 - [ ] v0.6.0: Spark / Dataproc review skill.
 - [ ] v0.7.0: Example validation queries and documentation templates.
 

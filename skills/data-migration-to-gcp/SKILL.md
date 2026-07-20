@@ -10,7 +10,8 @@ description: Use this skill when migrating data to Google Cloud — from on-prem
 This skill guides a safe, validated data migration **into Google Cloud** as the foundation
 for later analytics and AI work. The target is always GCP (BigQuery / Cloud Storage). The
 source may be on-prem, another cloud, files, or an existing GCP project that needs
-restructuring. Correctness and validation come before speed.
+restructuring. Optimize for the fastest safe path: direct BigQuery load is valid when it
+meets validation, replay, audit, schema, and rollback needs.
 
 > This is **Phase B** in the migration → AI flow (see `docs/MASTER-PROMPT.md`). Do not start
 > AI/agent work (`gemini-enterprise`, `vertex-ai-agent`, `bigquery-ai`) until migration is
@@ -38,21 +39,24 @@ Before choosing a tool, establish:
 | Self-managed DB → **Cloud SQL / AlloyDB** (lift the DB itself) | Managed migration | **Database Migration Service (DMS)** |
 | Redshift / Snowflake / Teradata / other DWH → **BigQuery** | Assess + translate SQL + transfer | **BigQuery Migration Service** (assessment, SQL translation, transfer, validation) |
 | Managed SaaS / GCS / other DWH → **BigQuery**, scheduled | Periodic batch load | **BigQuery Data Transfer Service** |
-| S3 / Azure Blob / HDFS / on-prem files → **Cloud Storage** | Bulk object transfer | **Storage Transfer Service** |
-| Any source needing transformation before load | Land then transform | GCS landing → **Dataflow** → BigQuery |
+| S3 / Azure Blob / HDFS / on-prem files → **Cloud Storage** | Bulk object transfer or replayable file landing | **Storage Transfer Service** |
+| Simple structured source → **BigQuery** | Direct load or BQ landing/staging | BigQuery load jobs, DTS, Datastream, or source-native export/load |
+| Any source needing transformation before load | Land then transform | BQ landing/staging or GCS landing → Dataflow/SQL → BigQuery |
 
 Rules of thumb:
 - Need every row-level change reflected with low latency → **Datastream**, not batch.
 - Need to move the operational DB itself (not just its data into BQ) → **DMS**.
 - Migrating a whole data warehouse with lots of SQL to convert → **BigQuery Migration Service**
   (its SQL translation covers many dialects; use it instead of hand-rewriting).
-- Just files/objects → **Storage Transfer Service** into a GCS landing bucket.
+- Just files/objects and replay/audit matters → **Storage Transfer Service** into a GCS landing bucket.
+- Clean structured data with stable schema and no need for file replay → direct **BigQuery** load is often faster and simpler.
 - Avoid building custom Dataflow jobs when a managed transfer service already covers the path.
 
-## Migration Pattern (every migration)
+## Migration Pattern (choose the fastest safe path)
 
-1. **Landing zone first.** Land raw data in a dedicated GCS bucket or BQ landing dataset before
-   any transformation. Never transform in flight on the first hop — keep an auditable raw copy.
+1. **Target path decision.** Choose direct BigQuery, BQ landing/staging, or GCS landing based on
+   source type, volume, latency, transformation needs, replay/audit requirements, and rollback.
+   Do not force Cloud Storage when direct BigQuery is faster and safe.
 2. **Idempotent loads.** Re-running a load for the same partition/batch must not duplicate rows
    (use MERGE on a natural key, or partition-replace by load date).
 3. **Schema drift handling.** Decide up front how new/changed/dropped source columns are handled.
@@ -79,7 +83,7 @@ Rules of thumb:
 
 - **Source → target summary** — what is moving, volume, and target tables/buckets.
 - **Recommended tool & why** — with a current GCP doc reference (via `gcp-docs-research`).
-- **Migration steps** — backfill, CDC/cutover, ordered and concrete.
+- **Migration steps** — target path, backfill, CDC/cutover, ordered and concrete.
 - **Validation plan** — exact row-count and checksum queries to confirm fidelity.
 - **Risks / rollback** — cost, downtime, schema drift, and how to revert.
 - **Hand-off** — what `ai-ready-data-modeling` must do next if the target is AI.
@@ -87,7 +91,9 @@ Rules of thumb:
 ## Things to Avoid
 
 - Starting AI/agent work before migration is validated.
-- Transforming data on the first hop with no raw landing copy.
+- Forcing a GCS landing zone when direct BigQuery or a BQ landing dataset meets validation, replay,
+  audit, performance, and rollback needs.
+- Transforming data on the first hop with no recoverable source/target state.
 - Choosing batch transfer when the requirement is true low-latency CDC (or the reverse).
 - Hand-rewriting warehouse SQL when BigQuery Migration Service translation would do it.
 - Declaring success on row counts alone — verify values, not just counts.

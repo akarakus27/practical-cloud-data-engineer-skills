@@ -17,7 +17,7 @@ When the work is **infrastructure, deployment, or operations** of a GCP data pla
 For any data-to-AI engagement, follow this order and do not skip phases:
 
 1. **Discovery & plan** — source inventory, volume, schema, latency/SLA, and the intended use (analytics vs AI grounding).
-2. **Data migration** (`data-migration-to-gcp`) — move data to GCP with a landing zone, idempotent loads, validation, and rollback.
+2. **Data migration** (`data-migration-to-gcp`) — move data to GCP with the fastest safe target path: direct BigQuery load, BigQuery landing/staging dataset, or Cloud Storage landing zone as justified by source, volume, replay/audit needs, transformation, validation, and rollback.
 3. **AI-ready data** (`ai-ready-data-modeling`) — clean, define grain, label/govern, chunk documents, decide embeddings, set freshness.
 4. **AI layer** — `gemini-enterprise` (no-code enterprise app), `vertex-ai-agent` (custom coded agent), or `bigquery-ai` (AI in SQL).
 5. **Validate & monitor** — answer quality, grounding/citation accuracy, ACL enforcement, cost, and observability.
@@ -30,6 +30,13 @@ If asked to "build the agent" directly, first confirm migration is validated and
 - Before recommending a migration or AI/agent tool, research the current official docs (`gcp-docs-research` skill), starting from `docs.cloud.google.com` and the product's **release notes**.
 - Cite the source URL for every nontrivial technical claim; if docs contradict memory, follow the docs and say what changed.
 - 2026 note (re-verify): "Vertex AI Agent Builder / Agentspace" has consolidated largely under **Gemini Enterprise (Agent Platform)**.
+
+## Skill Loading / Context Budget
+
+- Keep `AGENTS.md` as the always-on baseline.
+- Prefer one focused skill for a clear task; add a second only when the work truly crosses domains.
+- Use `practical-cloud-data-engineer` for broad reviews, planning, or ambiguous work, not as a companion to every focused skill.
+- See `docs/ROUTING.md` for the skill selection matrix.
 
 ## General Working Style
 
