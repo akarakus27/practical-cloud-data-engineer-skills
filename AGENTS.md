@@ -26,7 +26,7 @@ If asked to "build the agent" directly, first confirm migration is validated and
 
 ## Always Verify GCP Docs (web research)
 
-- GCP product names, status (GA/Preview), quotas, pricing, IAM roles, API signatures, and SQL functions change often — do not answer from memory.
+- GCP product names, status (GA/Preview), quotas, pricing, IAM roles, API signatures, and SQL functions change often - do not answer from memory.
 - Before recommending a migration or AI/agent tool, research the current official docs (`gcp-docs-research` skill), starting from `docs.cloud.google.com` and the product's **release notes**.
 - Cite the source URL for every nontrivial technical claim; if docs contradict memory, follow the docs and say what changed.
 - 2026 note (re-verify): "Vertex AI Agent Builder / Agentspace" has consolidated largely under **Gemini Enterprise (Agent Platform)**.
@@ -60,107 +60,43 @@ If asked to "build the agent" directly, first confirm migration is validated and
 - Include observability: logs, metrics, row counts, freshness checks, and failure signals.
 - Think about rollback and validation before recommending a change.
 
-## SQL and BigQuery Guidance
+## Domain Guidance Lives in the Matching Skill
 
-- Check source tables and target grain before changing logic.
-- Check join keys and join cardinality.
-- Watch for row multiplication after joins.
-- Confirm aggregation grain matches the intended output grain.
-- Check partition pruning and date filters.
-- Check clustering usage where relevant.
-- Avoid `SELECT *` where explicit columns are better.
-- Avoid `DISTINCT` as a default fix for duplicates.
-- Check bytes scanned and cost impact.
-- Check null, date, timestamp, and timezone handling.
-- Be careful with `UNNEST`, repeated fields, and wildcard tables.
+Detailed checklists, anti-patterns, and output formats for each domain are owned by that domain's own skill under `skills/`. Claude Code picks the right skill automatically from the task at hand - treat this table as a map, not a summary to duplicate.
 
-## Dataform Guidance
+| Topic | Skill |
+|---|---|
+| SQL query review | `sql-review` |
+| BigQuery cost & performance | `bigquery-optimization` |
+| BigQuery AI / ML in SQL | `bigquery-ai` |
+| Dataform / SQLX | `dataform-engineering` |
+| dbt | `dbt-analytics-engineering` |
+| Python ETL/ELT pipelines | `python-etl-pipeline` |
+| Airflow / Cloud Composer | `airflow-composer` |
+| Data observability (freshness, volume, schema drift) | `data-observability` |
+| Data quality assertions | `data-quality-checks` |
+| Streaming pipelines (Pub/Sub, Dataflow) | `streaming-data-pipelines` |
+| Lakehouse / open table formats | `data-lakehouse-review` |
+| ETL vs ELT, batch vs streaming architecture decisions | `etl-elt-architecture` |
+| Infrastructure as code (Terraform/OpenTofu) | `gcp-infrastructure-iac` |
+| CI/CD & deployment | `gcp-cicd-deployment` |
+| SRE / reliability, SLIs/SLOs, on-call | `gcp-sre-reliability` |
+| Security review | `gcp-security-review`, `secure-data-engineering-review` |
+| Data governance & privacy | `data-governance-review`, `data-security-privacy` |
+| Cost optimization | `gcp-cost-optimization` |
+| Data migration to GCP | `data-migration-to-gcp` |
+| Full platform review | `cloud-data-platform-review` |
 
-- Preserve `config` blocks.
-- Prefer `${ref()}` over hardcoded project, dataset, or table references.
-- Do not change table names silently.
-- Preserve incremental behavior unless explicitly requested.
-- Check dependencies before changing model references.
-- Check unique keys and incremental filters.
-- Check late-arriving data behavior.
-- Suggest assertions when useful.
+## Concurrency & Idempotency (cross-cutting)
 
-## Python Pipeline Guidance
-
-- Prefer small functions with clear responsibilities.
-- Avoid unnecessary classes.
-- Add useful logging around major steps, row counts, and destinations.
-- Handle errors explicitly.
-- Preserve or improve idempotency.
-- Validate schemas before loading data.
-- Use memory-aware processing for large inputs.
-- Keep secrets out of code.
-
-## Airflow / Composer Guidance
-
-- Keep DAGs readable.
-- Do not run heavy work at DAG parse time.
-- Make tasks idempotent.
-- Use retries and retry delays where transient failures are likely.
-- Use timeouts for tasks that can hang.
-- Keep task dependencies clear.
-- Consider backfill behavior and `catchup`.
-- Add failure notifications for production DAGs.
-
-## dbt Guidance
-
-- Read `dbt_project.yml` and existing model conventions before touching anything.
-- Prefer `ref()` and `source()` over hardcoded schema or table names.
-- Never change a model's materialization silently - flag and confirm first.
-- Match existing naming conventions (`stg_`, `int_`, `fct_`, `dim_`, snake_case).
-- Do not rename models without updating all downstream `ref()` calls.
-- Add `not_null` and `unique` tests to every new model's primary key at minimum.
-- Use `dbt build` instead of `dbt run` - it runs models and tests together.
-- For incremental models: confirm `unique_key`, watermark filter, late data window, and full-refresh safety.
-- If `dbt build` fails three times with the same approach, stop and reassess - do not keep retrying the same fix.
-
-## Data Observability Guidance
-
-- Define a freshness SLA for every business-critical table: what is the maximum acceptable delay?
-- Use `__TABLES__` or `INFORMATION_SCHEMA.TABLE_STORAGE` to check BigQuery freshness without scanning table data.
-- Track daily row counts per table and alert when current count deviates more than +/-30% from the trailing 7-day average.
-- Detect schema changes by snapshotting `INFORMATION_SCHEMA.COLUMNS` and comparing on each pipeline run.
-- Alert 30-60 minutes before the SLA deadline, not at the deadline.
-- Every alert must have an owner, a runbook, and a resolution path - alerts with no owner are ignored.
-- Distinguish observability (is data flowing?) from quality (is data correct?) - they are separate concerns.
-
-## Streaming Pipeline Guidance
-
-- Confirm streaming is actually needed before building: if 15-minute batch meets the latency requirement, use batch.
-- Set Pub/Sub ack deadline explicitly - the default (10s) is too short for most consumers.
-- Use dead-letter topics for unprocessable messages after N failures (recommended: 5).
-- Monitor oldest unacked message age - a growing backlog is a production incident in progress.
-- Define allowed lateness in Dataflow window operations - without it, late data is silently dropped.
-- Choose the right window type: fixed (most common), sliding (higher cost), session (high state overhead).
-- Set autoscaling bounds - unbounded autoscaling on traffic spikes will exhaust quota.
-- Always log late data: how many events, how late, from which source.
-
-## Data Lakehouse Guidance
-
-- Default to native BigQuery unless there is a specific requirement for open table formats, multi-engine access, or advanced schema evolution.
-- On GCP, prefer Apache Iceberg over Delta Lake or Hudi - it has the strongest BigQuery and BigLake integration.
-- Use Iceberg hidden partitioning (e.g., `PARTITIONED BY (days(event_time))`) - not Hive-style directory partitioning.
-- Schedule compaction - uncompacted small files degrade read performance within weeks on active tables.
-- Set snapshot expiration from day one: `'history.expire.max-snapshot-age-ms' = '604800000'` (7 days).
-- Apply IAM at the BigLake table level, not the GCS bucket level - bucket access bypasses row and column security.
-- Define a schema evolution policy: adding nullable columns is safe, dropping columns is destructive.
-
-## API, Streaming, and Concurrency Guidance
+These apply across Python pipelines, Airflow tasks, and streaming consumers alike:
 
 - Use retry with exponential backoff for transient external API failures.
 - Do not retry non-idempotent writes unless the API supports idempotency keys.
 - Limit concurrent API calls to avoid connection exhaustion and rate limits.
-- For Pub/Sub, Kafka, or other at-least-once queues, assume duplicate delivery.
-- Ack messages only after successful processing and writes.
-- Use dead-letter queues for poison messages.
-- Use idempotency keys for event processing.
+- Assume at-least-once delivery for Pub/Sub, Kafka, or other queues - consumers must tolerate duplicates.
 - Prevent concurrent writes to the same partition or run date when retries, backfills, or manual runs can overlap.
-- Use lock TTLs for distributed locks so crashed runs do not block future runs forever.
+- Use lock TTLs for distributed locks so a crashed run does not block future runs forever.
 
 ## Planning New Data Engineering Work
 
@@ -172,20 +108,6 @@ When asked to plan, design, architect, build a new pipeline, start a new model, 
 - Produce `docs/TASKS.md` with ordered atomic tasks, exact files, dependencies, and acceptance criteria.
 - Produce `docs/PROMPT.md` when a self-contained prompt is useful for a fresh Claude Code session.
 - Pause for approval between phases unless the user asks for a shorter workflow.
-
-## Platform / DevOps / SRE Guidance
-
-For infrastructure, deployment, and operations work (skills `gcp-infrastructure-iac`, `gcp-cicd-deployment`, `gcp-sre-reliability`):
-
-- **Infrastructure as code by default.** Provision GCP resources with Terraform/OpenTofu, not by hand in the console. Keep state remote (GCS), locked, and isolated per environment.
-- **Call out destroy/replace.** Before any apply, flag resources that would be destroyed or recreated — datasets, buckets, and databases can lose data on a rename. Use `prevent_destroy` on stateful resources.
-- **Keyless auth.** CI/CD authenticates with Workload Identity Federation, never downloaded service account keys. The deploy service account is least-privilege and cannot read production data.
-- **Promote, don't rebuild.** Promote the same tested artifact dev→stage→prod; let only configuration vary between environments. Forbid manual prod changes that drift from code.
-- **Always have a rollback.** Every deployment has a defined, tested way back. Keep schema/data migrations forward-compatible and separate from code deploys.
-- **Verify after deploy.** Exit code 0 is not success — run a post-deploy probe (smoke test, freshness/row-count check, health endpoint).
-- **Reliability from the user's view.** Define a few meaningful SLIs/SLOs and an error-budget policy. Alert on user-visible symptoms with a runbook and an owner, not on every internal metric.
-- **Service reliability ≠ data correctness.** Use `gcp-sre-reliability` for service health and `data-observability` for data freshness/correctness — they are complementary.
-- **Watch quotas before they bite.** Monitor BigQuery slots, Dataflow workers, Pub/Sub throughput, and API limits with headroom alerts. Bound autoscaling so a spike does not become a cost incident.
 
 ## Pull Request Review Format
 
@@ -214,12 +136,5 @@ For infrastructure, deployment, and operations work (skills `gcp-infrastructure-
 - Generic advice without concrete steps.
 - Assuming data grain without checking.
 - Ignoring cost in cloud warehouses.
-- Using `DISTINCT` to hide modeling problems.
-- Changing incremental behavior without explicit approval.
-- Choosing streaming when hourly batch would meet the latency requirement.
-- Choosing distributed processing frameworks for data volumes that fit in a single BigQuery query.
-- Recommending a lakehouse pattern because it is technically interesting, not because there is a genuine requirement.
-- Adding observability, quality, or governance as an afterthought - they belong in the design from the start.
-- Adopting a data quality framework (dbt tests, Soda, Dataplex) without confirming the scale and coordination overhead is justified.
-- Building pipelines with no defined backfill or replay strategy.
 - Hardcoding credentials, API keys, project IDs, or connection strings anywhere in pipeline code.
+- Adopting a data quality framework (dbt tests, Soda, Dataplex) without confirming the scale and coordination overhead is justified.
