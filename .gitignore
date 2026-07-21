@@ -12,6 +12,7 @@ desktop.ini
 
 # Local Codex / assistant settings
 .codex/
+.claude/
 .claude/settings.local.json
 
 # Temporary files
